@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TONY STUDIO - AI Style Muse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #171717; 
+            color: #e5e5e5; 
+            font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+        }
+        .bg-pattern {
+            position: fixed; inset: 0; z-index: -1;
+            background-image: radial-gradient(circle at center, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 2rem 2rem;
+            background-position: center;
+            background-color: #121212;
+        }
+        .text-glow { text-shadow: 0 0 15px rgba(236, 72, 153, 0.6), 0 0 40px rgba(192, 38, 211, 0.4); }
+        .main-button-glow { box-shadow: 0 0 25px rgba(236, 72, 153, 0.6); }
+        .glass-panel {
+            background: rgba(23, 23, 23, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #ec4899;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f1f1f; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div class="bg-pattern"></div>
+
+    <!-- API Key Modal -->
+    <div id="apiKeyModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="glass-panel p-6 rounded-2xl w-full max-w-md shadow-2xl transform transition-all scale-100">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-20 h-20 mb-4 rounded-2xl overflow-hidden shadow-lg shadow-pink-500/20 border border-neutral-700/50 bg-black/20">
+                    <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="TONY STUDIO" class="w-full h-full object-cover">
+                </div>
+                <h2 id="modalTitle" class="text-2xl font-bold mb-1">AI Style Muse</h2>
+                <p id="modalBrand" class="text-xs text-pink-400 font-bold tracking-widest mb-4">TONY STUDIO</p>
+                <h3 id="modalReqTitle" class="text-lg font-bold text-white mb-2">API Key Required</h3>
+                <p id="modalReqDesc" class="text-sm text-neutral-400">Your key is stored locally in your browser.</p>
+            </div>
+            <input type="password" id="apiKeyInput" class="w-full bg-neutral-800 border border-neutral-600 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-pink-500 focus:outline-none mb-4 transition-all" placeholder="Paste your Gemini API Key here">
+            <button id="saveKeyBtn" class="w-full bg-gradient-to-r from-pink-600 to-violet-600 hover:from-pink-500 hover:to-violet-500 text-white font-bold py-3 rounded-lg transition-all mb-4">Save & Start</button>
+            <div class="text-center">
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs text-pink-400 hover:text-pink-300 underline underline-offset-4" id="getKeyLink">Get Free API Key</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 relative z-10 flex-grow">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="flex-1"></div> <!-- Spacer -->
+            
+            <div class="flex-1 text-center flex flex-col items-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 mb-4 rounded-2xl overflow-hidden shadow-lg shadow-pink-500/20 border border-neutral-700/50 bg-black/20">
+                    <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="TONY STUDIO" class="w-full h-full object-cover">
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-neutral-300 tracking-widest font-title" id="headerBrand">TONY STUDIO</p>
+                <h1 class="text-3xl sm:text-5xl font-bold mt-1 text-glow" id="headerTitle">AI Style Muse</h1>
+                <p class="text-neutral-400 mt-3 text-sm sm:text-base max-w-xs sm:max-w-none mx-auto" id="headerSubtitle">Explore fashion possibilities with your virtual style twin.</p>
+                <div class="mt-2 inline-block bg-yellow-900/40 text-yellow-200 text-[10px] sm:text-xs px-2 py-1 rounded border border-yellow-700/50" id="betaTag">
+                    Concept Mode: Uses a virtual model resembling you
+                </div>
+            </div>
+
+            <div class="flex-1 flex justify-end gap-2 w-full md:w-auto">
+                <button id="manageKeyBtn" class="flex items-center gap-2 px-3 py-2 text-sm text-neutral-300 bg-neutral-800/50 rounded-full hover:bg-neutral-700 transition-colors border border-white/10" title="Manage API Key">
+                    <i class="fas fa-key"></i>
+                </button>
+                <div class="relative group">
+                    <button class="flex items-center gap-2 px-3 py-2 text-sm text-neutral-300 bg-neutral-800/50 rounded-full hover:bg-neutral-700 transition-colors border border-white/10">
+                        <i class="fas fa-globe"></i> <span id="currentLangDisplay">English</span>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-32 bg-neutral-800 border border-neutral-700 rounded-lg shadow-xl overflow-hidden hidden group-hover:block z-50">
+                        <button onclick="changeLanguage('en')" class="w-full text-left px-4 py-2 text-sm hover:bg-neutral-700 text-neutral-300">English</button>
+                        <button onclick="changeLanguage('zh-TW')" class="w-full text-left px-4 py-2 text-sm hover:bg-neutral-700 text-neutral-300">繁體中文</button>
+                        <button onclick="changeLanguage('zh-CN')" class="w-full text-left px-4 py-2 text-sm hover:bg-neutral-700 text-neutral-300">简体中文</button>
+                        <button onclick="changeLanguage('ja')" class="w-full text-left px-4 py-2 text-sm hover:bg-neutral-700 text-neutral-300">日本語</button>
+                        <button onclick="changeLanguage('ko')" class="w-full text-left px-4 py-2 text-sm hover:bg-neutral-700 text-neutral-300">한국어</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Error Message -->
+        <div id="errorBanner" class="hidden bg-red-900/50 border border-red-700 text-red-200 p-4 rounded-lg mb-8 flex justify-between items-center transition-all duration-300">
+            <span id="errorMessage">Error text here</span>
+            <button onclick="document.getElementById('errorBanner').classList.add('hidden')"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Main Steps Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            
+            <!-- Step 1: Upload Character -->
+            <div class="glass-panel p-6 rounded-3xl flex flex-col">
+                <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-400 mb-2">01</h2>
+                <h3 class="text-xl font-bold text-white mb-1" id="step1Title">Upload Your Photo</h3>
+                <p class="text-sm text-neutral-400 mb-6" id="step1Subtitle">We'll create a virtual model based on your vibe.</p>
+                
+                <div class="m-auto w-full max-w-[250px]">
+                    <h4 class="font-semibold text-lg mb-3 text-center text-pink-400" id="characterTitle">Your Photo</h4>
+                    <div class="relative group aspect-square">
+                        <div onclick="document.getElementById('charInput').click()" class="w-full h-full border-2 border-dashed border-neutral-600 rounded-2xl flex items-center justify-center bg-black/20 hover:border-pink-400 transition-colors cursor-pointer overflow-hidden relative">
+                            <img id="charPreview" class="hidden w-full h-full object-cover">
+                            <div id="charPlaceholder" class="text-center text-neutral-400 p-2 flex flex-col items-center justify-center">
+                                <i class="fas fa-user text-3xl mb-2"></i>
+                                <p class="text-xs" id="uploadCharText">Upload Main Photo</p>
+                            </div>
+                        </div>
+                        <input type="file" id="charInput" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'character')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Accessories -->
+            <div class="glass-panel p-6 rounded-3xl flex flex-col h-full">
+                <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-400 mb-2">02</h2>
+                <h3 class="text-xl font-bold text-white mb-1" id="step2Title">Style Inspiration</h3>
+                <p class="text-sm text-neutral-400 mb-2" id="step2Subtitle">Upload items or ask AI to recommend.</p>
+                <p class="text-xs text-center text-neutral-500 mb-4 px-2" id="accessoriesHelpText">Max 5 items.</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-6" id="accessoriesGrid">
+                    <!-- Accessory Slots Generated by JS -->
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="mt-auto pt-4 border-t border-neutral-700/50">
+                    <div class="flex justify-between items-center mb-3">
+                        <h5 class="text-sm font-bold text-violet-300 flex items-center gap-2">
+                            <i class="fas fa-lightbulb"></i> <span id="recTitle">AI Stylist Picks</span>
+                        </h5>
+                        <button onclick="handleGetRecommendations()" id="getRecsBtn" class="text-xs px-3 py-1.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-full transition-all flex items-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-magic"></i> <span id="getRecsText">Get 8 Ideas</span>
+                        </button>
+                    </div>
+                    <div id="recommendationsArea" class="grid grid-cols-2 sm:grid-cols-4 gap-2 hidden">
+                        <!-- Rec Cards Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Vibe Analysis -->
+                <div class="mt-4 pt-4 border-t border-neutral-700/50">
+                    <div class="bg-neutral-800/30 rounded-xl p-3 border border-neutral-700/50">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="text-sm font-bold text-neutral-300 flex items-center gap-2">
+                                <i class="fas fa-sparkles"></i> <span id="analysisTitle">Style Forecast</span>
+                            </h5>
+                            <button onclick="handleAnalyzeVibe()" id="analyzeBtn" class="text-xs px-3 py-1 bg-neutral-700 hover:bg-neutral-600 text-white rounded-full transition-colors disabled:opacity-50">
+                                <span id="analyzeText">Analyze Vibe</span>
+                            </button>
+                        </div>
+                        <div class="text-xs text-neutral-300 min-h-[2rem] flex items-center" id="vibeText">
+                            <span class="text-neutral-500 italic" id="analysisPlaceholder">Upload items to see the predicted vibe!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Generate Base Button Area -->
+        <div class="mt-8 text-center">
+            <div class="max-w-md mx-auto mb-4 p-3 bg-yellow-900/20 border border-yellow-700/50 rounded-lg text-yellow-300 text-xs text-left flex items-start gap-3">
+                <i class="fas fa-info-circle mt-1"></i>
+                <div>
+                    <h5 class="font-bold mb-1" id="creativeNoteTitle">Concept Note</h5>
+                    <p id="creativeNote">AI creates a 'Virtual Muse' resembling you.</p>
+                </div>
+            </div>
+            <button onclick="handleGenerateBaseStyle()" id="genBaseBtn" class="px-8 py-4 text-lg sm:text-xl bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white rounded-full font-bold hover:scale-105 transition-all main-button-glow mx-auto flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-wand-magic-sparkles"></i> <span id="genBaseText">Create Style Concept</span>
+            </button>
+        </div>
+
+        <!-- Step 3: Base Result (Hidden initially) -->
+        <div id="step3Section" class="mt-12 hidden transition-all duration-500">
+            <div class="glass-panel p-6 rounded-3xl flex flex-col items-center">
+                <h2 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-400 mb-2">03</h2>
+                <h3 class="text-xl font-bold text-white mb-4" id="step3Title">Your Style Concept</h3>
+                
+                <div class="w-full max-w-sm aspect-square bg-black/30 rounded-2xl overflow-hidden border border-neutral-700 relative mb-4 flex items-center justify-center">
+                    <img id="masterLookImg" class="w-full h-full object-cover hidden">
+                    <div id="masterLookLoader" class="hidden flex-col items-center">
+                        <div class="loader mb-2"></div>
+                        <span class="text-xs text-pink-400">Generating...</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 w-full max-w-sm">
+                    <button onclick="handleGenerateBaseStyle()" class="flex-1 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-white text-sm transition-colors">
+                        <i class="fas fa-redo mr-1"></i> <span id="regenBaseText">Regenerate</span>
+                    </button>
+                    <button onclick="handleDownload(document.getElementById('masterLookImg').src)" class="flex-1 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-white text-sm transition-colors">
+                        <i class="fas fa-download mr-1"></i> <span id="downloadText">Download</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4 & 5 (Hidden initially) -->
+        <div id="step45Section" class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6 hidden transition-all duration-500">
+            <!-- Step 4: Themes -->
+            <div class="glass-panel p-6 rounded-3xl">
+                <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-400 mb-2">04</h2>
+                <h3 class="text-xl font-bold text-white mb-4" id="step4Title">Choose Atmosphere</h3>
+                <div id="themesGrid" class="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-2">
+                    <!-- Themes generated by JS -->
+                </div>
+            </div>
+
+            <!-- Step 5: Scene Generation -->
+            <div class="glass-panel p-6 rounded-3xl flex flex-col">
+                <h2 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-400 mb-2">05</h2>
+                <h3 class="text-xl font-bold text-white mb-4" id="step5Title">Generate Lookbook</h3>
+                <div class="m-auto">
+                    <button onclick="handleGenerateSceneStyles()" id="genSceneBtn" class="px-8 py-3 text-lg bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white rounded-full font-bold hover:scale-105 transition-all main-button-glow flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-camera"></i> <span id="genSceneText">Create Lookbook</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Results (Hidden initially) -->
+        <div id="finalResultsSection" class="mt-12 hidden">
+            <h2 class="text-3xl font-bold text-white text-center text-glow mb-8" id="resultsTitle">AI Fashion Lookbook</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="resultsGrid">
+                <!-- Result Cards Generated by JS -->
+            </div>
+            <div class="text-center mt-12">
+                <button onclick="handleStartOver()" class="px-6 py-3 bg-neutral-800 text-white font-semibold rounded-lg hover:bg-neutral-700 transition-colors border border-neutral-700">
+                    <span id="startOverText">Start Over</span>
+                </button>
+            </div>
+        </div>
+
+        <footer class="py-8 mt-12 border-t border-neutral-800 text-center">
+            <p class="font-semibold text-neutral-300" id="authorLine">Author: TONY YANG</p>
+            <p class="text-sm text-neutral-500 mt-2" id="reminderLine">Personal AI Style Lab</p>
+            <button onclick="resetApiKey()" class="mt-4 text-xs text-neutral-600 hover:text-neutral-400 underline">Reset API Key</button>
+        </footer>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- Translations ---
+        const translations = {
+            'en': {
+                brand: "TONY STUDIO",
+                title: "AI Style Muse",
+                subtitle: "Explore fashion possibilities with your virtual style twin.",
+                step1Title: "Upload Your Photo",
+                step1Subtitle: "We'll create a virtual model based on your vibe and features.",
+                characterTitle: "Your Photo",
+                uploadCharText: "Upload Main Photo",
+                step2Title: "Style Inspiration",
+                step2Subtitle: "Upload items or ask AI to suggest trending looks.",
+                accessoriesTitle: "Fashion Items",
+                accessoriesHelpText: "Upload or Generate up to 5 items. Mix and match!",
+                addAccessory: "Add Item",
+                uploadAccessory: "Upload Item",
+                step3Title: "Create Style Twin",
+                creativeNoteTitle: "Concept Note",
+                creativeNote: "To explore diverse styles, AI creates a 'Virtual Muse' that shares your likeness and vibe, but is not a pixel-perfect replica.",
+                generateBaseButton: "Create Style Concept",
+                regenerateBase: "Regenerate",
+                generatingBase: "Designing...",
+                baseResultTitle: "Your Style Concept",
+                step4Title: "Choose Atmosphere",
+                step5Title: "Generate Lookbook",
+                generateSceneButton: "Create Lookbook",
+                generatingScene: "Shooting...",
+                resultsTitle: "AI Fashion Lookbook",
+                regenerate: "Re-shoot",
+                downloadImage: "Download",
+                errorOccurred: "An error occurred. Please check API Key.",
+                tryAgain: "Try Again",
+                startOver: "Start Over",
+                alertMessage: "Please upload your photo and at least one fashion item.",
+                selectThemeError: "Please select a theme first.",
+                authorLine: "Author: TONY YANG",
+                reminderLine: "Unleash your imagination. This is your personal AI Style Lab.",
+                analyzeVibe: "Analyze Vibe",
+                analyzing: "Analyzing...",
+                analysisTitle: "Style Forecast",
+                analysisPlaceholder: "Upload items to see the predicted vibe!",
+                generateCaption: "Write Caption",
+                generatingCaption: "Writing...",
+                captionTitle: "Social Caption",
+                copyText: "Copy",
+                recommendationTitle: "AI Stylist Picks (Max 5)",
+                getRecommendations: "Get 8 Ideas",
+                gettingRecommendations: "Thinking...",
+                recommendationIntro: "AI suggests these items for your virtual twin:",
+                generateItem: "Generate",
+                searchItem: "Search",
+                generatingItem: "Crafting...",
+                recError: "Could not get suggestions.",
+                maxItemsReached: "Max 5 items reached.",
+                betaTag: "Concept Mode: Uses a virtual model resembling you",
+                apiKeyRequired: "API Key Required",
+                apiKeyPlaceholder: "Paste your Gemini API Key here",
+                saveKey: "Save & Start",
+                getKeyLink: "Get Free API Key",
+                apiKeyNote: "Your key is stored locally in your browser.",
+                busyError: "System busy (429). Please wait a moment."
+            },
+            'zh-TW': {
+                brand: "TONY STUDIO",
+                title: "AI 風格靈感繆思",
+                subtitle: "與您的「虛擬分身」一起探索無限穿搭可能",
+                step1Title: "上傳您的照片",
+                step1Subtitle: "AI 將分析您的氣質，建立一位與您神似的虛擬模特兒。",
+                characterTitle: "您的照片",
+                uploadCharText: "上傳個人照",
+                step2Title: "挑選靈感單品",
+                step2Subtitle: "上傳想嘗試的服裝，或讓 AI 顧問為您推薦。",
+                accessoriesTitle: "服裝與配件",
+                accessoriesHelpText: "上傳或生成單品 (最多5項)，自由混搭。",
+                addAccessory: "新增單品",
+                uploadAccessory: "上傳單品",
+                step3Title: "生成風格概念",
+                creativeNoteTitle: "體驗說明",
+                creativeNote: "為了展現最佳時尚效果，AI 會生成一位「氣質與您相似」的虛擬模特兒來展示服裝，而非 100% 的照片合成。",
+                generateBaseButton: "生成風格概念",
+                regenerateBase: "重新設計",
+                generatingBase: "設計中...",
+                baseResultTitle: "您的 AI 風格概念",
+                step4Title: "選擇拍攝氛圍",
+                step5Title: "生成時尚畫報",
+                generateSceneButton: "生成時尚畫報",
+                generatingScene: "拍攝中...",
+                resultsTitle: "您的 AI 時尚畫報",
+                regenerate: "重新拍攝",
+                downloadImage: "下載",
+                errorOccurred: "發生錯誤，請檢查 Key 或重試。",
+                tryAgain: "再試一次",
+                startOver: "重新開始",
+                alertMessage: "請上傳您的照片，以及至少一張靈感單品。",
+                selectThemeError: "請先選擇一個場景氛圍。",
+                authorLine: "作者： TONY YANG 楊文澤 老師",
+                reminderLine: "解放想像力，這是專屬於您的 AI 風格實驗室。",
+                analyzeVibe: "分析穿搭氛圍",
+                analyzing: "分析中...",
+                analysisTitle: "風格預測",
+                analysisPlaceholder: "上傳單品，看看 AI 的時尚見解！",
+                generateCaption: "生成貼文",
+                generatingCaption: "撰寫中...",
+                captionTitle: "社群貼文靈感",
+                copyText: "複製",
+                recommendationTitle: "AI 造型顧問推薦 (任選 5 項)",
+                getRecommendations: "獲取 8 款 AI 推薦",
+                gettingRecommendations: "AI 腦力激盪中...",
+                recommendationIntro: "AI 建議您的虛擬分身嘗試以下單品：",
+                generateItem: "生成",
+                searchItem: "搜尋",
+                generatingItem: "繪製中...",
+                recError: "無法獲取建議。",
+                maxItemsReached: "已達 5 項上限，請移除舊單品。",
+                betaTag: "概念版：使用類比人物模型進行風格展示",
+                apiKeyRequired: "需要 Gemini API 金鑰",
+                apiKeyPlaceholder: "請在此貼上您的 API Key",
+                saveKey: "儲存並開始",
+                getKeyLink: "免費申請 API Key",
+                apiKeyNote: "您的金鑰僅儲存於瀏覽器端，保障隱私。",
+                busyError: "系統忙碌中 (429)，請稍後再試。"
+            },
+            'zh-CN': {
+                brand: "TONY STUDIO",
+                title: "AI 风格灵感缪思",
+                subtitle: "与您的“虚拟分身”一起探索无限穿搭可能",
+                step1Title: "上传您的照片",
+                step1Subtitle: "AI 将分析您的气质，建立一位与您神似的虚拟模特。",
+                characterTitle: "您的照片",
+                uploadCharText: "上传个人照",
+                step2Title: "挑选灵感单品",
+                step2Subtitle: "上传想尝试的服装，或让 AI 顾问为您推荐。",
+                accessoriesTitle: "服装与配饰",
+                accessoriesHelpText: "上传或生成单品 (最多5项)，自由混搭。",
+                addAccessory: "新增单品",
+                uploadAccessory: "上传单品",
+                step3Title: "生成风格概念",
+                creativeNoteTitle: "体验说明",
+                creativeNote: "为了展现最佳时尚效果，AI 会生成一位“气质与您相似”的虚拟模特来展示服装，而非 100% 的照片合成。",
+                generateBaseButton: "生成风格概念",
+                regenerateBase: "重新设计",
+                generatingBase: "设计中...",
+                baseResultTitle: "您的 AI 风格概念",
+                step4Title: "选择拍摄氛围",
+                step5Title: "生成时尚画报",
+                generateSceneButton: "生成时尚画报",
+                generatingScene: "拍摄中...",
+                resultsTitle: "您的 AI 时尚画报",
+                regenerate: "重新拍摄",
+                downloadImage: "下载",
+                errorOccurred: "发生错误，请检查 Key 或重试。",
+                tryAgain: "再试一次",
+                startOver: "重新开始",
+                alertMessage: "请上传您的照片，以及至少一张灵感单品。",
+                selectThemeError: "请先选择一个场景氛围。",
+                authorLine: "作者： TONY YANG 杨文泽 老师",
+                reminderLine: "解放想象力，这是专属于您的 AI 风格实验室。",
+                analyzeVibe: "分析穿搭氛围",
+                analyzing: "分析中...",
+                analysisTitle: "风格预测",
+                analysisPlaceholder: "上传单品，看看 AI 的时尚见解！",
+                generateCaption: "生成贴文",
+                generatingCaption: "撰写中...",
+                captionTitle: "社群贴文灵感",
+                copyText: "复制",
+                recommendationTitle: "AI 造型顾问推荐 (任选 5 项)",
+                getRecommendations: "获取 8 款 AI 推荐",
+                gettingRecommendations: "AI 脑力激荡中...",
+                recommendationIntro: "AI 建议您的虚拟分身尝试以下单品：",
+                generateItem: "生成",
+                searchItem: "搜索",
+                generatingItem: "绘制中...",
+                recError: "无法获取建议。",
+                maxItemsReached: "已达 5 项上限，请移除旧单品。",
+                betaTag: "概念版：使用类比人物模型进行风格展示",
+                apiKeyRequired: "需要 Gemini API 金钥",
+                apiKeyPlaceholder: "请在此贴上您的 API Key",
+                saveKey: "储存并开始",
+                getKeyLink: "免费申请 API Key",
+                apiKeyNote: "您的金钥仅储存于浏览器端，保障隐私。",
+                busyError: "系统忙碌中 (429)，请稍后再试。"
+            },
+            'ja': {
+                brand: "TONY STUDIO",
+                title: "AI スタイルミューズ",
+                subtitle: "あなたの「バーチャルモデル」と無限のスタイルを探求",
+                step1Title: "写真をアップロード",
+                step1Subtitle: "AIがあなたの雰囲気を分析し、似ているバーチャルモデルを作成します。",
+                characterTitle: "あなたの写真",
+                uploadCharText: "メイン写真をアップロード",
+                step2Title: "インスピレーションアイテムを選択",
+                step2Subtitle: "アイテムをアップロードするか、AIに提案してもらいましょう。",
+                accessoriesTitle: "ファッションアイテム",
+                accessoriesHelpText: "最大5つのアイテムをアップロードまたは生成。",
+                addAccessory: "アイテムを追加",
+                uploadAccessory: "アイテムをアップロード",
+                step3Title: "スタイルコンセプトを作成",
+                creativeNoteTitle: "コンセプトノート",
+                creativeNote: "最高のファッション効果を引き出すため、AIはあなたに似た雰囲気のバーチャルモデルを生成して服を展示します。",
+                generateBaseButton: "スタイルを生成",
+                regenerateBase: "再生成",
+                generatingBase: "デザイン中...",
+                baseResultTitle: "あなたのスタイルコンセプト",
+                step4Title: "シーンを選択",
+                step5Title: "ファッション誌風写真を生成",
+                generateSceneButton: "写真を生成",
+                generatingScene: "撮影中...",
+                resultsTitle: "AI ファッションルックブック",
+                regenerate: "再撮影",
+                downloadImage: "ダウンロード",
+                errorOccurred: "エラーが発生しました。",
+                tryAgain: "再試行",
+                startOver: "最初からやり直す",
+                alertMessage: "写真とアイテムをアップロードしてください。",
+                selectThemeError: "シーンを選択してください。",
+                authorLine: "作者： TONY YANG 楊文澤 先生",
+                reminderLine: "想像力を解き放ちましょう。TONY先生のAIスタイルラボへようこそ。",
+                analyzeVibe: "スタイル診断",
+                analyzing: "分析中...",
+                analysisTitle: "スタイル予測",
+                analysisPlaceholder: "アイテムをアップロードして診断！",
+                generateCaption: "キャプション生成",
+                generatingCaption: "作成中...",
+                captionTitle: "SNSキャプション",
+                copyText: "コピー",
+                recommendationTitle: "AIスタイリストの提案",
+                getRecommendations: "8つの提案を取得",
+                gettingRecommendations: "考え中...",
+                recommendationIntro: "AIの推奨アイテム：",
+                generateItem: "生成",
+                searchItem: "検索",
+                generatingItem: "描画中...",
+                recError: "取得できませんでした。",
+                maxItemsReached: "上限に達しました。",
+                betaTag: "ベータ版：バーチャルモデルを使用",
+                apiKeyRequired: "APIキーが必要です",
+                apiKeyPlaceholder: "Gemini APIキーを入力",
+                saveKey: "保存して開始",
+                getKeyLink: "APIキーを取得",
+                apiKeyNote: "キーはブラウザにのみ保存されます。",
+                busyError: "システムが混み合っています (429)。少々お待ちください。"
+            },
+            'ko': {
+                brand: "TONY STUDIO",
+                title: "AI 스타일 뮤즈",
+                subtitle: "당신의 '가상 모델'과 함께 무한한 스타일을 탐험하세요",
+                step1Title: "사진 업로드",
+                step1Subtitle: "AI가 당신의 분위기를 분석하여 비슷한 가상 모델을 생성합니다.",
+                characterTitle: "당신의 사진",
+                uploadCharText: "메인 사진 업로드",
+                step2Title: "영감 아이템 선택",
+                step2Subtitle: "아이템을 업로드하거나 AI에게 추천을 요청하세요.",
+                accessoriesTitle: "패션 아이템",
+                accessoriesHelpText: "최대 5개 아이템 업로드 또는 생성.",
+                addAccessory: "아이템 추가",
+                uploadAccessory: "아이템 업로드",
+                step3Title: "스타일 컨셉 생성",
+                creativeNoteTitle: "컨셉 노트",
+                creativeNote: "최고의 패션 효과를 위해 AI는 당신과 비슷한 분위기의 가상 모델을 생성하여 옷을 보여줍니다.",
+                generateBaseButton: "스타일 생성",
+                regenerateBase: "재생성",
+                generatingBase: "디자인 중...",
+                baseResultTitle: "당신의 스타일 컨셉",
+                step4Title: "분위기 선택",
+                step5Title: "패션 화보 생성",
+                generateSceneButton: "화보 생성",
+                generatingScene: "촬영 중...",
+                resultsTitle: "AI 패션 룩북",
+                regenerate: "재촬영",
+                downloadImage: "다운로드",
+                errorOccurred: "오류가 발생했습니다.",
+                tryAgain: "다시 시도",
+                startOver: "처음부터 다시 시작",
+                alertMessage: "사진과 아이템을 업로드해주세요.",
+                selectThemeError: "장면을 선택하십시오.",
+                authorLine: "저자: TONY YANG 양문택 선생님",
+                reminderLine: "상상력을 발휘하세요. TONY 선생님의 AI 스타일 랩.",
+                analyzeVibe: "스타일 분석",
+                analyzing: "분석 중...",
+                analysisTitle: "스타일 예측",
+                analysisPlaceholder: "아이템을 업로드하여 확인하세요!",
+                generateCaption: "캡션 생성",
+                generatingCaption: "작성 중...",
+                captionTitle: "SNS 캡션",
+                copyText: "복사",
+                recommendationTitle: "AI 스타일리스트 제안",
+                getRecommendations: "8개 추천 받기",
+                gettingRecommendations: "생각 중...",
+                recommendationIntro: "AI 추천 아이템:",
+                generateItem: "생성",
+                searchItem: "검색",
+                generatingItem: "그리는 중...",
+                recError: "가져올 수 없습니다.",
+                maxItemsReached: "최대 개수에 도달했습니다.",
+                betaTag: "베타: 가상 모델 사용",
+                apiKeyRequired: "API 키 필요",
+                apiKeyPlaceholder: "Gemini API 키 입력",
+                saveKey: "저장 및 시작",
+                getKeyLink: "API 키 받기",
+                apiKeyNote: "키는 브라우저에만 저장됩니다.",
+                busyError: "시스템 사용 중 (429). 잠시만 기다려주세요."
+            },
+        };
+
+        const langMap = { 'en': 'English', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', 'ja': '日本語', 'ko': '한국어' };
+
+        // --- Constants & Global State ---
+        const IMAGE_EDIT_MODEL = "gemini-2.5-flash-image-preview";
+        const IMAGE_GEN_MODEL = "imagen-4.0-generate-001";
+        const TEXT_VISION_MODEL = "gemini-2.5-flash-preview-09-2025";
+
+        let state = {
+            apiKey: '',
+            language: 'en',
+            characterImage: null,
+            accessories: [{ id: Date.now(), image: null, isGenerating: false }],
+            masterLookUrl: null,
+            themes: [],
+            selectedTheme: null,
+            results: [],
+            isGeneratingBase: false,
+            isGeneratingScene: false,
+            vibeAnalysis: null,
+            isAnalyzingVibe: false,
+            recommendations: null,
+            isRecommending: false,
+            captions: {},
+            generatingCaptions: {}
+        };
+
+        // --- Prompts ---
+        const prompts = {
+            fetchThemes: (lang) => `Please generate 8 diverse background scene themes for a fashion photoshoot in ${langMap[lang]}. The themes should be suitable for showcasing new outfits. Examples: "Minimalist Gray Studio", "Tokyo Street at Night", "Cozy Parisian Cafe", "Tropical Beach Sunset". Your response must be a valid JSON array of objects, with each object containing a "title" and a short "description". Do not include any text outside the JSON array.`,
+            analyzeStyle: (lang) => `You are a high-end fashion stylist assistant. Look at the uploaded person and the fashion items. Analyze the combination and predict the resulting "Style Vibe" in ${langMap[lang]}. Describe the potential look in 2-3 engaging sentences. Use professional yet exciting fashion terminology (e.g., "Minimalist Chic", "Avant-Garde", "Cozy Core"). Keep it encouraging and fun.`,
+            generateCaption: (lang, theme, lookType) => `Write a short, trendy, and engaging social media caption (Instagram/TikTok style) for a fashion photo in ${langMap[lang]}. The photo features a model wearing a new AI-designed outfit. The scene/theme is: "${theme.title} - ${theme.description}". The shot type is: "${lookType}". Include 3 relevant and trending hashtags. Do not use quotation marks.`,
+            recommendItems: (lang) => `You are an expert AI Fashion Stylist. Analyze the person in the provided image (gender, vibe). Suggest EXACTLY 8 DISTINCT clothing or accessory items that would create a stylish look for a "Virtual Style Twin" inspired by this person. The output MUST be a valid JSON array of objects. Ensure there are exactly 8 items in the array. Each object must have: - "name": The name of the item (in ${langMap[lang]}). - "reason": A very short reason why it fits the vibe (in ${langMap[lang]}). - "visual_prompt": A concise English prompt to generate an isolated image of this item on a clean background. Example structure: [{"name": "Leather Jacket", "reason": "Adds an edgy vibe", "visual_prompt": "A black leather biker jacket, isolated on white background, high quality product photo"}, ...] Do NOT include markdown formatting (like \`\`\`json). Just the raw JSON array.`,
+            generateBaseImage: () => `**TASK: CREATE VIRTUAL STYLE MUSE**
+            **GOAL:** Generate a fashion concept image featuring a "Virtual Model" who shares the same vibe, gender, and general facial structure as the person in Image 1, but wearing the items from Image 2+.
+            **INSTRUCTIONS:**
+            1. **MODEL GENERATION:** Create a photorealistic person who looks like a sibling or a "style twin" of the person in Image 1. Capture their essence (hair color, age range, body type) but do not attempt a deepfake copy.
+            2. **OUTFIT TRANSFER:** The model MUST be wearing the clothing/accessories shown in the Inspiration images (Image 2+).
+            3. **QUALITY:** The image should look like a high-end fashion studio test shot. Neutral background.
+            **OUTPUT:** A single high-quality fashion image.`,
+            generateSceneImage: (theme, generationType) => {
+                const framingPrompts = {
+                    bust: "Bust shot. Focus on the styling details and expression.",
+                    fullbody: "Full body shot. Showcasing the complete outfit silhouette.",
+                    creative: "Dynamic fashion pose. High-fashion editorial style."
+                };
+                return `**TASK: FASHION LOOKBOOK SHOOT**
+                **INPUT:** An image of a virtual fashion model.
+                **INSTRUCTIONS:**
+                1. **Subject:** Place this model into a new environment: "${theme.title}".
+                2. **Consistency:** Keep the model's appearance and outfit consistent with the input image.
+                3. **Vibe:** ${theme.description}.
+                4. **Framing:** ${framingPrompts[generationType]}
+                5. **Lighting:** Cinematic, professional fashion lighting.
+                **OUTPUT:** A photorealistic fashion magazine photo.`;
+            }
+        };
+
+        // --- Initialization ---
+        window.onload = () => {
+            // Check Language
+            const userLang = navigator.language || navigator.userLanguage;
+            if (userLang.startsWith('zh-CN')) state.language = 'zh-CN';
+            else if (userLang.startsWith('zh')) state.language = 'zh-TW';
+            else if (userLang.startsWith('ja')) state.language = 'ja';
+            else if (userLang.startsWith('ko')) state.language = 'ko';
+            updateLanguageUI();
+
+            // Check API Key
+            const storedKey = localStorage.getItem('gemini_api_key');
+            if (storedKey) {
+                state.apiKey = storedKey;
+            } else {
+                document.getElementById('apiKeyModal').classList.remove('hidden');
+            }
+
+            renderAccessories();
+        };
+
+        // --- Core Functions ---
+
+        // Utility for API calls with backoff
+        async function fetchWithBackoff(url, options, retries = 3, initialDelay = 2000) {
+            let delay = initialDelay;
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) {
+                        // Special handling for 429: It needs patience
+                        if (res.status === 429) {
+                            if (i < retries) {
+                                console.warn(`Hit rate limit (429). Retrying in ${delay}ms...`);
+                                await new Promise(r => setTimeout(r, delay));
+                                delay *= 2; // Exponential backoff: 2s -> 4s -> 8s -> 16s...
+                                continue;
+                            } else {
+                                throw new Error("429"); // Exhausted retries
+                            }
+                        }
+                        
+                        if (res.status >= 500) {
+                             if (i < retries) {
+                                await new Promise(r => setTimeout(r, delay));
+                                delay *= 2;
+                                continue;
+                            }
+                        }
+                        
+                        throw new Error(`API Error: ${res.status}`);
+                    }
+                    return res;
+                } catch (e) {
+                    if (i === retries) throw e;
+                    // Don't retry on hard API errors (like 400, 403 unless specifically handled above)
+                    // But do retry on network errors or the throws above
+                    console.warn(`Request failed. Retrying in ${delay}ms...`);
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 1. Language Handling
+        function changeLanguage(lang) {
+            state.language = lang;
+            updateLanguageUI();
+        }
+
+        function updateLanguageUI() {
+            const t = translations[state.language] || translations['en'];
+            
+            // Text Content Updates
+            const ids = [
+                'headerBrand', 'headerTitle', 'headerSubtitle', 'betaTag',
+                'step1Title', 'step1Subtitle', 'characterTitle', 'uploadCharText',
+                'step2Title', 'step2Subtitle', 'accessoriesHelpText', 'recTitle',
+                'getRecsText', 'analysisTitle', 'analyzeText', 'creativeNoteTitle', 'creativeNote',
+                'genBaseText', 'step3Title', 'regenBaseText', 'downloadText',
+                'step4Title', 'step5Title', 'genSceneText', 'resultsTitle', 'startOverText',
+                'authorLine', 'reminderLine',
+                'modalTitle', 'modalBrand', 'modalReqTitle', 'modalReqDesc', 'saveKeyBtn', 'getKeyLink'
+            ];
+
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return; // Guard against null elements
+
+                let translationKey = id.replace('header','').replace('modal','').replace('step1','step1').replace('step2','step2').replace('step3','step3').replace('step4','step4').replace('step5','step5');
+                
+                // Specific mapping logic
+                if(id === 'headerBrand') translationKey = 'brand';
+                if(id === 'headerTitle') translationKey = 'title';
+                if(id === 'headerSubtitle') translationKey = 'subtitle';
+                if(id === 'betaTag') translationKey = 'betaTag';
+                if(id === 'step1Title') translationKey = 'step1Title';
+                if(id === 'step1Subtitle') translationKey = 'step1Subtitle';
+                if(id === 'characterTitle') translationKey = 'characterTitle';
+                if(id === 'uploadCharText') translationKey = 'uploadCharText';
+                if(id === 'step2Title') translationKey = 'step2Title';
+                if(id === 'step2Subtitle') translationKey = 'step2Subtitle';
+                if(id === 'accessoriesHelpText') translationKey = 'accessoriesHelpText';
+                if(id === 'recTitle') translationKey = 'recommendationTitle';
+                if(id === 'analysisTitle') translationKey = 'analysisTitle';
+                if(id === 'creativeNoteTitle') translationKey = 'creativeNoteTitle';
+                if(id === 'creativeNote') translationKey = 'creativeNote';
+                if(id === 'step3Title') translationKey = 'baseResultTitle';
+                if(id === 'regenBaseText') translationKey = 'regenerateBase';
+                if(id === 'downloadText') translationKey = 'downloadImage';
+                if(id === 'step4Title') translationKey = 'step4Title';
+                if(id === 'step5Title') translationKey = 'step5Title';
+                if(id === 'resultsTitle') translationKey = 'resultsTitle';
+                if(id === 'startOverText') translationKey = 'startOver';
+                if(id === 'authorLine') translationKey = 'authorLine';
+                if(id === 'reminderLine') translationKey = 'reminderLine';
+                if(id === 'modalTitle') translationKey = 'title';
+                if(id === 'modalBrand') translationKey = 'brand';
+                if(id === 'modalReqTitle') translationKey = 'apiKeyRequired';
+                if(id === 'modalReqDesc') translationKey = 'apiKeyNote';
+                if(id === 'saveKeyBtn') translationKey = 'saveKey';
+                if(id === 'getKeyLink') translationKey = 'getKeyLink';
+
+                // Dynamic states
+                if(id === 'getRecsText') {
+                    el.innerText = state.isRecommending ? t.gettingRecommendations : t.getRecommendations;
+                    return;
+                }
+                if(id === 'analyzeText') {
+                    el.innerText = state.isAnalyzingVibe ? t.analyzing : t.analyzeVibe;
+                    return;
+                }
+                if(id === 'genBaseText') {
+                    el.innerText = state.isGeneratingBase ? t.generatingBase : t.generateBaseButton;
+                    return;
+                }
+                if(id === 'genSceneText') {
+                    el.innerText = state.isGeneratingScene ? t.generatingScene : t.generateSceneButton;
+                    return;
+                }
+
+                if (t[translationKey]) {
+                    el.innerText = t[translationKey];
+                }
+            });
+
+            document.getElementById('currentLangDisplay').innerText = langMap[state.language];
+            document.getElementById('apiKeyInput').placeholder = t.apiKeyPlaceholder;
+            
+            // Refresh Components
+            renderAccessories();
+            if(state.recommendations) renderRecommendations();
+        }
+
+        // 2. API Key Management
+        document.getElementById('saveKeyBtn').addEventListener('click', () => {
+            const input = document.getElementById('apiKeyInput').value.trim();
+            if(input) {
+                localStorage.setItem('gemini_api_key', input);
+                state.apiKey = input;
+                document.getElementById('apiKeyModal').classList.add('hidden');
+            }
+        });
+
+        function resetApiKey() {
+            localStorage.removeItem('gemini_api_key');
+            state.apiKey = '';
+            document.getElementById('apiKeyInput').value = '';
+            document.getElementById('apiKeyModal').classList.remove('hidden');
+        }
+
+        // 3. Image Upload logic
+        function handleImageUpload(input, type, id = null) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64 = e.target.result;
+                if (type === 'character') {
+                    state.characterImage = base64;
+                    document.getElementById('charPreview').src = base64;
+                    document.getElementById('charPreview').classList.remove('hidden');
+                    document.getElementById('charPlaceholder').classList.add('hidden');
+                    // Reset Logic
+                    state.recommendations = null;
+                    renderRecommendations();
+                } else {
+                    state.accessories = state.accessories.map(a => a.id === id ? { ...a, image: base64 } : a);
+                    renderAccessories();
+                }
+                state.vibeAnalysis = null;
+                document.getElementById('vibeText').innerHTML = `<span class="text-neutral-500 italic">${translations[state.language].analysisPlaceholder}</span>`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 4. Accessories Management
+        function addAccessorySlot() {
+            if (state.accessories.length < 5) {
+                state.accessories.push({ id: Date.now(), image: null, isGenerating: false });
+                renderAccessories();
+            }
+        }
+
+        function removeAccessory(id) {
+            state.accessories = state.accessories.filter(a => a.id !== id);
+            renderAccessories();
+        }
+
+        function renderAccessories() {
+            const container = document.getElementById('accessoriesGrid');
+            container.innerHTML = '';
+            const t = translations[state.language] || translations['en'];
+
+            state.accessories.forEach(acc => {
+                const div = document.createElement('div');
+                div.className = "flex flex-col gap-2";
+                div.innerHTML = `
+                    <div class="relative group aspect-square">
+                        <div onclick="document.getElementById('file-${acc.id}').click()" class="w-full h-full border-2 border-dashed border-neutral-600 rounded-2xl flex items-center justify-center bg-black/20 hover:border-pink-400 transition-colors cursor-pointer overflow-hidden relative">
+                            ${acc.image 
+                                ? `<img src="${acc.image}" class="w-full h-full object-cover">` 
+                                : `<div class="text-center text-neutral-400 p-2 flex flex-col items-center justify-center">
+                                     <i class="fas fa-tshirt text-xl mb-1"></i>
+                                     <p class="text-[10px]">${t.uploadAccessory}</p>
+                                   </div>`
+                            }
+                            ${acc.isGenerating 
+                                ? `<div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-20">
+                                     <div class="loader mb-2"></div>
+                                     <span class="text-xs text-pink-300">${t.generatingItem}</span>
+                                   </div>` 
+                                : ''}
+                        </div>
+                        ${state.accessories.length > 1 ? `<button onclick="removeAccessory(${acc.id})" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-red-500"><i class="fas fa-times text-xs"></i></button>` : ''}
+                        <input type="file" id="file-${acc.id}" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'accessory', ${acc.id})">
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            if (state.accessories.length < 5) {
+                const addBtn = document.createElement('div');
+                addBtn.innerHTML = `
+                    <button onclick="addAccessorySlot()" class="w-full aspect-square border-2 border-dashed border-neutral-600 rounded-2xl flex flex-col items-center justify-center bg-black/10 hover:border-pink-400 transition-colors text-neutral-400 hover:text-pink-400">
+                        <i class="fas fa-plus text-2xl"></i>
+                    </button>
+                `;
+                container.appendChild(addBtn);
+            }
+        }
+
+        // 5. AI Functions (API Calls)
+        async function callGemini(prompt, images = []) {
+            if (!state.apiKey) throw new Error("API Key Missing");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_VISION_MODEL}:generateContent?key=${state.apiKey}`;
+            const parts = [{ text: prompt }];
+            images.forEach(img => {
+                const match = img.match(/^data:(.+);base64,(.+)$/);
+                if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+            });
+
+            const res = await fetchWithBackoff(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    contents: [{ parts }],
+                    generationConfig: { maxOutputTokens: 4096 }
+                })
+            });
+            const data = await res.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        async function callImagen(prompt) {
+            if (!state.apiKey) throw new Error("API Key Missing");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_GEN_MODEL}:predict?key=${state.apiKey}`;
+            
+            const res = await fetchWithBackoff(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
+            }, 5, 10000); // 5 retries, 10s delay start
+            
+            const data = await res.json();
+            if (data.predictions && data.predictions[0].bytesBase64Encoded) {
+                return `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`;
+            }
+            throw new Error("No image generated");
+        }
+
+        async function callImageEdit(prompt, images) {
+            if (!state.apiKey) throw new Error("API Key Missing");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_EDIT_MODEL}:generateContent?key=${state.apiKey}`;
+            const parts = [{ text: prompt }];
+            images.forEach(img => {
+                const match = img.match(/^data:(.+);base64,(.+)$/);
+                if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+            });
+
+            const res = await fetchWithBackoff(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }] })
+            });
+            
+            const data = await res.json();
+            const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part) return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            throw new Error("No image generated");
+        }
+
+        // 6. Logic - Recommendations
+        async function handleGetRecommendations() {
+            if (!state.characterImage) return showError(translations[state.language].alertMessage);
+            if (!state.apiKey) return resetApiKey();
+
+            state.isRecommending = true;
+            updateLanguageUI(); // Update button text
+            
+            try {
+                const prompt = prompts.recommendItems(state.language);
+                const text = await callGemini(prompt, [state.characterImage]);
+                const jsonMatch = text.match(/\[.*\]/s);
+                if (jsonMatch) {
+                    state.recommendations = JSON.parse(jsonMatch[0]);
+                    renderRecommendations();
+                } else {
+                    throw new Error("Invalid format");
+                }
+            } catch (e) {
+                showError(translations[state.language].recError);
+                console.error(e);
+            }
+            state.isRecommending = false;
+            updateLanguageUI();
+        }
+
+        function renderRecommendations() {
+            const area = document.getElementById('recommendationsArea');
+            area.innerHTML = '';
+            
+            if (!state.recommendations || !Array.isArray(state.recommendations)) {
+                area.classList.add('hidden');
+                return;
+            }
+
+            area.classList.remove('hidden');
+            const t = translations[state.language];
+
+            state.recommendations.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-neutral-800/60 rounded-xl p-3 border border-neutral-700 hover:border-violet-500/50 transition-all group flex flex-col justify-between";
+                div.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-violet-200 text-sm mb-1">${item.name}</h4>
+                        <p class="text-xs text-neutral-400 leading-snug">${item.reason}</p>
+                    </div>
+                    <div class="flex gap-2 mt-3">
+                        <button onclick='handleGenerateItem("${item.visual_prompt.replace(/'/g, "\\'")}")' class="flex-1 bg-violet-600/20 hover:bg-violet-600 text-violet-300 hover:text-white text-[10px] sm:text-xs py-1.5 px-2 rounded-lg transition-all flex items-center justify-center gap-1 border border-violet-600/30">
+                            <i class="fas fa-paint-brush"></i> ${t.generateItem}
+                        </button>
+                        <button onclick='handleSearchItem("${item.name}")' class="bg-neutral-700 hover:bg-neutral-600 text-neutral-300 py-1.5 px-2 rounded-lg transition-colors flex items-center justify-center">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                `;
+                area.appendChild(div);
+            });
+        }
+
+        async function handleGenerateItem(prompt) {
+            // Find empty slot
+            let targetId = null;
+            const empty = state.accessories.find(a => !a.image);
+            if (empty) targetId = empty.id;
+            else if (state.accessories.length < 5) {
+                targetId = Date.now();
+                state.accessories.push({ id: targetId, image: null, isGenerating: true });
+            } else {
+                return showError(translations[state.language].maxItemsReached);
+            }
+
+            // Update UI to show loading
+            state.accessories = state.accessories.map(a => a.id === targetId ? {...a, isGenerating: true} : a);
+            renderAccessories();
+
+            try {
+                const img = await callImagen(prompt);
+                state.accessories = state.accessories.map(a => a.id === targetId ? {...a, image: img, isGenerating: false} : a);
+            } catch (e) {
+                console.error(e);
+                state.accessories = state.accessories.map(a => a.id === targetId ? {...a, isGenerating: false} : a);
+                if (e.message && e.message.includes("429")) {
+                    showError(translations[state.language].busyError);
+                } else {
+                    showError("Generation failed.");
+                }
+            }
+            renderAccessories();
+        }
+
+        function handleSearchItem(name) {
+            const q = encodeURIComponent(name + " " + (state.language === 'en' ? 'fashion item' : '穿搭單品'));
+            window.open(`https://www.google.com/search?tbm=isch&q=${q}`, '_blank');
+        }
+
+        // 7. Logic - Vibe Analysis
+        async function handleAnalyzeVibe() {
+            const validAcc = state.accessories.filter(a => a.image);
+            if (!state.characterImage || validAcc.length === 0) return showError(translations[state.language].alertMessage);
+            if (!state.apiKey) return resetApiKey();
+
+            state.isAnalyzingVibe = true;
+            updateLanguageUI();
+
+            try {
+                const imgs = [state.characterImage, ...validAcc.map(a => a.image)];
+                const text = await callGemini(prompts.analyzeStyle(state.language), imgs);
+                state.vibeAnalysis = text;
+                document.getElementById('vibeText').innerHTML = `<p class="animate-pulse">${text}</p>`;
+            } catch (e) {
+                showError("Analysis failed.");
+            }
+            state.isAnalyzingVibe = false;
+            updateLanguageUI();
+        }
+
+        // 8. Logic - Base Generation
+        async function handleGenerateBaseStyle() {
+            const validAcc = state.accessories.filter(a => a.image);
+            if (!state.characterImage || validAcc.length === 0) return showError(translations[state.language].alertMessage);
+            if (!state.apiKey) return resetApiKey();
+
+            state.isGeneratingBase = true;
+            updateLanguageUI();
+            
+            // Show Step 3 section
+            document.getElementById('step3Section').classList.remove('hidden');
+            document.getElementById('masterLookImg').classList.add('hidden');
+            document.getElementById('masterLookLoader').classList.remove('hidden');
+            document.getElementById('masterLookLoader').classList.add('flex');
+
+            try {
+                const prompt = prompts.generateBaseImage();
+                const imgs = [state.characterImage, ...validAcc.map(a => a.image)];
+                const result = await callImageEdit(prompt, imgs);
+                state.masterLookUrl = result;
+                document.getElementById('masterLookImg').src = result;
+                document.getElementById('masterLookImg').classList.remove('hidden');
+                document.getElementById('masterLookLoader').classList.add('hidden');
+                document.getElementById('masterLookLoader').classList.remove('flex');
+                
+                // Fetch Themes after success
+                fetchThemes();
+            } catch (e) {
+                showError(translations[state.language].errorOccurred);
+                document.getElementById('step3Section').classList.add('hidden');
+            }
+            state.isGeneratingBase = false;
+            updateLanguageUI();
+        }
+
+        // 9. Logic - Theme Fetching
+        async function fetchThemes() {
+            try {
+                const text = await callGemini(prompts.fetchThemes(state.language));
+                const match = text.match(/\[.*\]|\{.*\}/s);
+                if (match) {
+                    state.themes = JSON.parse(match[0]);
+                    renderThemes();
+                    document.getElementById('step45Section').classList.remove('hidden');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function renderThemes() {
+            const grid = document.getElementById('themesGrid');
+            grid.innerHTML = '';
+            state.themes.forEach(theme => {
+                const btn = document.createElement('button');
+                btn.className = `p-3 rounded-lg text-left transition-all duration-200 border ${state.selectedTheme?.title === theme.title ? 'bg-pink-500/30 border-pink-400' : 'bg-neutral-800/50 border-transparent hover:bg-neutral-700/70'}`;
+                btn.innerHTML = `<p class="text-sm font-bold text-neutral-100">${theme.title}</p><p class="text-xs text-neutral-400 mt-1">${theme.description}</p>`;
+                btn.onclick = () => {
+                    state.selectedTheme = theme;
+                    renderThemes();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        // 10. Logic - Scene Generation
+        async function handleGenerateSceneStyles() {
+            if (!state.selectedTheme) return showError(translations[state.language].selectThemeError);
+            state.isGeneratingScene = true;
+            updateLanguageUI();
+
+            document.getElementById('finalResultsSection').classList.remove('hidden');
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = '';
+            
+            // Render placeholders
+            for(let i=0; i<3; i++) {
+                grid.innerHTML += `
+                    <div class="bg-neutral-900/30 rounded-2xl overflow-hidden shadow-2xl border border-neutral-700/50 flex flex-col h-full" id="result-card-${i}">
+                        <div class="aspect-square w-full bg-black/20 flex items-center justify-center"><div class="loader"></div></div>
+                    </div>`;
+            }
+            grid.scrollIntoView({ behavior: 'smooth' });
+
+            const types = ['bust', 'fullbody', 'creative'];
+            state.results = [];
+
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const prompt = prompts.generateSceneImage(state.selectedTheme, types[i]);
+                    const img = await callImageEdit(prompt, [state.masterLookUrl]);
+                    state.results[i] = { url: img, type: types[i] };
+                    renderResultCard(i);
+                } catch (e) {
+                    console.error(e);
+                    document.getElementById(`result-card-${i}`).innerHTML = `<div class="p-4 text-center text-red-400">Generation Failed</div>`;
+                }
+            }
+
+            state.isGeneratingScene = false;
+            updateLanguageUI();
+        }
+
+        function renderResultCard(index) {
+            const res = state.results[index];
+            const t = translations[state.language];
+            const card = document.getElementById(`result-card-${index}`);
+            
+            card.innerHTML = `
+                <div class="aspect-square w-full bg-black/20 relative group">
+                    <img src="${res.url}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-3 flex flex-col gap-3">
+                    <div class="flex gap-2">
+                        <button onclick="regenerateSingle(${index})" class="flex-1 py-2 bg-neutral-700/50 hover:bg-neutral-700 rounded-lg text-white text-xs flex items-center justify-center gap-1"><i class="fas fa-redo"></i> ${t.regenerate}</button>
+                        <button onclick="handleDownload('${res.url}')" class="flex-1 py-2 bg-neutral-700/50 hover:bg-neutral-700 rounded-lg text-white text-xs flex items-center justify-center"><i class="fas fa-download"></i></button>
+                    </div>
+                    <div class="pt-2 border-t border-neutral-700/50">
+                        <div id="caption-box-${index}">
+                            <button onclick="generateCaption(${index})" class="w-full py-2 bg-gradient-to-r from-violet-600/50 to-indigo-600/50 text-indigo-100 rounded-lg hover:from-violet-500 hover:to-indigo-500 text-xs flex items-center justify-center gap-2">
+                                <i class="fas fa-sparkles"></i> ${t.generateCaption}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function regenerateSingle(index) {
+            const types = ['bust', 'fullbody', 'creative'];
+            const card = document.getElementById(`result-card-${index}`);
+            card.querySelector('.aspect-square').innerHTML = '<div class="loader m-auto"></div>';
+            
+            try {
+                const prompt = prompts.generateSceneImage(state.selectedTheme, types[index]);
+                const img = await callImageEdit(prompt, [state.masterLookUrl]);
+                state.results[index] = { url: img, type: types[index] };
+                renderResultCard(index);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function generateCaption(index) {
+            const btn = document.getElementById(`caption-box-${index}`).querySelector('button');
+            const t = translations[state.language];
+            btn.innerHTML = `<span class="animate-pulse">${t.generatingCaption}</span>`;
+            
+            try {
+                const typeText = ['Portrait', 'Full Body', 'Creative'][index];
+                const prompt = prompts.generateCaption(state.language, state.selectedTheme, typeText);
+                const caption = await callGemini(prompt);
+                
+                const box = document.getElementById(`caption-box-${index}`);
+                box.innerHTML = `
+                    <div class="bg-black/30 p-3 rounded-lg border border-neutral-700/50 relative group">
+                        <p class="text-xs text-neutral-300 italic leading-relaxed">${caption}</p>
+                        <button onclick="navigator.clipboard.writeText('${caption.replace(/'/g, "\\'")}')" class="absolute top-1 right-1 text-neutral-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity" title="${t.copyText}"><i class="fas fa-copy"></i></button>
+                    </div>
+                `;
+            } catch (e) {
+                console.error(e);
+                btn.innerHTML = t.generateCaption;
+            }
+        }
+
+        // Utils
+        function handleDownload(url) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `TONY_STUDIO_${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function handleStartOver() {
+            location.reload();
+        }
+
+        function showError(msg) {
+            const banner = document.getElementById('errorBanner');
+            document.getElementById('errorMessage').innerText = msg;
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 5000);
+        }
+
+    </script>
+</body>
+</html>
